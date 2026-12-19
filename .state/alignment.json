@@ -2,8 +2,8 @@
   "schema": 1,
   "project": "desk-configurator-web",
   "functions": {
-    "modules": 1,
-    "features": 1,
+    "modules": 6,
+    "features": 18,
     "items": 1
   },
   "warnings_total": 0,
@@ -11,9 +11,9 @@
   "unreachable_shipped": [],
   "function_map": {
     "M01.F01.I01": {
-      "name": "（待填）",
-      "status": "规划",
-      "type": "查询",
+      "name": "模板占位子项（非真实功能）",
+      "status": "已废弃",
+      "type": null,
       "requirements": [],
       "flows": [],
       "designs": [],

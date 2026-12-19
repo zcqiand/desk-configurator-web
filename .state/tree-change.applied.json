@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "approved": false,
+  "base_sha": "5358a69a79272d7c",
+  "summary": "REQ-2026-009：规格书只输出本次选配 + 电子件详情、2D 隐藏视角预设、选桌架过滤桌板形状/尺寸（可编辑映射）、隐藏选配参数卡片",
+  "changes": [
+    {
+      "id": "M01.F01",
+      "action": "变更",
+      "name": "配置状态与互斥规则",
+      "reason": "REQ-2026-009：选桌架自动纠正不兼容的桌板形状/尺寸；直接选不兼容项报 conflict"
+    },
+    {
+      "id": "M01.F03",
+      "action": "变更",
+      "name": "选项集（桌架·桌脚颜色·桌板形状·桌板尺寸·桌板花色·控制器·手控板·配件）",
+      "reason": "REQ-2026-009：新增可编辑桌架→形状/尺寸映射表；控制器/手控板收录官网详情参数"
+    },
+    {
+      "id": "M02.F04",
+      "action": "变更",
+      "name": "视角控制与快照截取",
+      "reason": "REQ-2026-009：2D 模式隐藏视角预设，仅保留 3D 视角/高度/快照"
+    },
+    {
+      "id": "M05.F02",
+      "action": "变更",
+      "name": "规格书下载",
+      "reason": "REQ-2026-009：只输出本次选配 + 选中电子件官网详细参数，不再列全目录"
+    },
+    {
+      "id": "M06.F03",
+      "action": "变更",
+      "name": "响应式双栏布局",
+      "reason": "REQ-2026-009：选配置页隐藏选配参数卡片，电子件详情在选项区展示"
+    }
+  ],
+  "sync_files": [
+    "docs/requirements/REQ-2026-009-selected-only-spec-and-frame-mapping.md",
+    "docs/requirements/README.md",
+    "docs/requirements/REQ-2026-008-desktop-options-and-2d-drawing.md"
+  ],
+  "applied_at": "2026-12-20T03:01:55+0800"
+}

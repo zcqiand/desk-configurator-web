@@ -15,6 +15,8 @@ import FnReporter from "./tests/fnReporter";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
+  // tsconfig 保持 next 需要的 "jsx": "preserve"；vitest（oxc）需显式 automatic runtime
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     environment: "node",
     include: ["tests/**/*.test.{ts,tsx}"],
@@ -28,7 +30,9 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": new URL("./src", import.meta.url).pathname,
-      "server-only": fileURLToPath(new URL("./tests/server-only.stub.ts", import.meta.url)),
+      "server-only": fileURLToPath(
+        new URL("./tests/server-only.stub.ts", import.meta.url),
+      ),
     },
   },
 });

@@ -18,12 +18,12 @@ page.tsx / layout.tsx 默认是 server，把交互下沉到 `*-client.tsx` 子�
 
 ## 数据获取：Route Handler vs Server Action
 
-| 用途 | 走法 |
-|---|---|
-| 列表查询、过滤、详情 | `src/app/api/.../route.ts` —— GET，客户端 `fetch()` 或 RSC 直读 |
-| 表单提交、状态变更 | Server Action（`'use server'`） —— 表单直接接 action，零路由表 |
-| 第三方 webhook / 公开 API | Route Handler 在 `app/api/webhooks/.../route.ts` |
-| 流式响应（SSE / 长连接） | Route Handler 用 ReadableStream 返回 |
+| 用途                      | 走法                                                            |
+| ------------------------- | --------------------------------------------------------------- |
+| 列表查询、过滤、详情      | `src/app/api/.../route.ts` —— GET，客户端 `fetch()` 或 RSC 直读 |
+| 表单提交、状态变更        | Server Action（`'use server'`） —— 表单直接接 action，零路由表  |
+| 第三方 webhook / 公开 API | Route Handler 在 `app/api/webhooks/.../route.ts`                |
+| 流式响应（SSE / 长连接）  | Route Handler 用 ReadableStream 返回                            |
 
 数据库调用必须落在 server only。`src/db/index.ts` 顶部加了 `import 'server-only';`，编译期就能阻止 client 文件误 import。
 
@@ -52,10 +52,10 @@ const items = db
 
 ### env
 
-| 变量 | 默认 | 何时改 |
-|---|---|---|
-| `DB_PATH` | `data/dev.db` | 测试 = `:memory:`（vitest 已自动注入）；CI 也常换成临时路径 |
-| `TRACE_MAP` | （空） | 设 `=1` 才会产出 `.state/trace.json` |
+| 变量        | 默认          | 何时改                                                      |
+| ----------- | ------------- | ----------------------------------------------------------- |
+| `DB_PATH`   | `data/dev.db` | 测试 = `:memory:`（vitest 已自动注入）；CI 也常换成临时路径 |
+| `TRACE_MAP` | （空）        | 设 `=1` 才会产出 `.state/trace.json`                        |
 
 ### 改 schema 的步骤
 
@@ -69,23 +69,25 @@ const items = db
 
 ```ts
 // src/app/projects/actions.ts
-'use server';
-import { revalidatePath } from 'next/cache';
-import { db } from '@/db';
-import { projects } from '@/db/schema';
+"use server";
+import { revalidatePath } from "next/cache";
+import { db } from "@/db";
+import { projects } from "@/db/schema";
 
 export async function createProject(formData: FormData) {
-  const name = formData.get('name')?.toString() ?? '';
+  const name = formData.get("name")?.toString() ?? "";
   // ... 校验
   db.insert(projects).values({ name }).run();
-  revalidatePath('/projects');
+  revalidatePath("/projects");
 }
 ```
 
 调用方可以：
 
 ```tsx
-<form action={createProject}>  {/* 直接接，无 JS 也能跑 */}
+<form action={createProject}>
+  {" "}
+  {/* 直接接，无 JS 也能跑 */}
   ...
 </form>
 ```
@@ -96,13 +98,13 @@ export async function createProject(formData: FormData) {
 
 ```ts
 // src/app/api/projects/route.ts
-import { NextResponse } from 'next/server';
-import { db } from '@/db';
-import { projects } from '@/db/schema';
+import { NextResponse } from "next/server";
+import { db } from "@/db";
+import { projects } from "@/db/schema";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const q = url.searchParams.get('q') ?? '';
+  const q = url.searchParams.get("q") ?? "";
   const items = db
     .select()
     .from(projects)

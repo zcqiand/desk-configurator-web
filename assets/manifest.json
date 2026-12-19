@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "unit": "mm",
+  "assets": [
+    {
+      "id": "frame",
+      "file": "models/desk-frame.glb",
+      "category": "frame",
+      "nodes": {
+        "xdz-05-2": "Frame_XDZ_05_2",
+        "xdz-05-3": "Frame_XDZ_05_3",
+        "xd04-3-2t": "Frame_XD04_3_2T",
+        "xd04s-3-2t": "Frame_XD04S_3_2T",
+        "xd04-2-2t": "Frame_XD04_2_2T",
+        "xd04s-2-2t": "Frame_XD04S_2_2T",
+        "xd05-2-2t": "Frame_XD05_2_2T",
+        "xd05-3-2t": "Frame_XD05_3_2T",
+        "xd06-3-2t": "Frame_XD06_3_2T",
+        "xd01": "Frame_XD01",
+        "xdsy02": "Frame_XDSY02",
+        "xd04-3-3t90": "Frame_XD04_3_3T90",
+        "xd05-3-3t90": "Frame_XD05_3_3T90",
+        "xd05-2-3t90": "Frame_XD05_2_3T90",
+        "xd06-3-3t90": "Frame_XD06_3_3T90",
+        "xd04-3-3t120": "Frame_XD04_3_3T120",
+        "xd05-3-3t120": "Frame_XD05_3_3T120",
+        "xd05-2-3t120": "Frame_XD05_2_3T120",
+        "xd06-2-3t120": "Frame_XD06_2_3T120",
+        "xd04-3-2tt": "Frame_XD04_3_2TT"
+      }
+    },
+    {
+      "id": "controller",
+      "file": "models/desk-frame.glb",
+      "category": "controller",
+      "nodes": {
+        "xc01": "Controller_XC01",
+        "xc02": "Controller_XC02",
+        "xc03": "Controller_XC03",
+        "xc04": "Controller_XC04",
+        "xk01-xk01a": "Controller_XK01_XK01A",
+        "xk02": "Controller_XK02",
+        "xk03": "Controller_XK03",
+        "xk04-xk04a": "Controller_XK04_XK04A",
+        "xk05-xk06": "Controller_XK05_XK06"
+      }
+    },
+    {
+      "id": "handset",
+      "file": "models/desk-frame.glb",
+      "category": "handset",
+      "nodes": {
+        "xs08c": "Handset_XS08C",
+        "xs08a": "Handset_XS08A",
+        "wn18h32-w2": "Handset_WN18H32_W2",
+        "wn18h45-w2": "Handset_WN18H45_W2",
+        "xs01": "Handset_XS01",
+        "xs02": "Handset_XS02",
+        "xs02a": "Handset_XS02A",
+        "xs02a-2": "Handset_XS02A_2",
+        "xs02u": "Handset_XS02U",
+        "xs02-base": "Handset_XS02_BASE",
+        "xs03": "Handset_XS03",
+        "xs04a": "Handset_XS04A",
+        "xs04b": "Handset_XS04B",
+        "xs04c": "Handset_XS04C",
+        "xs04d": "Handset_XS04D",
+        "xs04u": "Handset_XS04U",
+        "xs05a": "Handset_XS05A",
+        "xs05b": "Handset_XS05B",
+        "xs06a": "Handset_XS06A",
+        "xs06b": "Handset_XS06B",
+        "xs06c": "Handset_XS06C",
+        "xs06d": "Handset_XS06D",
+        "xs07a": "Handset_XS07A",
+        "xs07b": "Handset_XS07B",
+        "xs07c": "Handset_XS07C",
+        "xs07d": "Handset_XS07D",
+        "xs08": "Handset_XS08",
+        "xs09a": "Handset_XS09A",
+        "xs09b": "Handset_XS09B",
+        "xsj01-xsj02": "Handset_XSJ01_XSJ02"
+      }
+    },
+    {
+      "id": "accessories",
+      "file": "models/desk-accessories.glb",
+      "category": "accessories",
+      "nodes": {
+        "cable-tray": "Accessory_CABLE_TRAY",
+        "cpu-holder": "Accessory_CPU_HOLDER",
+        "cable-snake": "Accessory_CABLE_SNAKE"
+      }
+    }
+  ],
+  "mountPoints": [
+    {
+      "name": "mount_top",
+      "parent": "frame"
+    },
+    {
+      "name": "mount_controller",
+      "parent": "frame",
+      "category": "controller"
+    },
+    {
+      "name": "mount_handset",
+      "parent": "frame",
+      "category": "handset"
+    },
+    {
+      "name": "mount_cable_tray",
+      "parent": "frame",
+      "option": "cable-tray"
+    },
+    {
+      "name": "mount_cpu_holder",
+      "parent": "frame",
+      "option": "cpu-holder"
+    },
+    {
+      "name": "mount_cable_snake",
+      "parent": "frame",
+      "option": "cable-snake"
+    }
+  ]
+}
