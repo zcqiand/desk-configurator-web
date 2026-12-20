@@ -111,9 +111,6 @@ export const RESOURCES: Record<Locale, Record<string, string>> = {
     "rfq.err.country": "国家/地区至少 2 个字符",
     "rfq.err.quantity": "数量必须为正整数",
     "rfq.err.plugStandard": "请选择插头标准",
-    "whatsapp.button": "WhatsApp 咨询",
-    "whatsapp.greeting": "您好，我想咨询这款升降桌的报价：",
-    "whatsapp.configLink": "配置链接",
   },
   en: {
     "seo.siteName": "XR·DESK",
@@ -225,8 +222,5 @@ export const RESOURCES: Record<Locale, Record<string, string>> = {
     "rfq.err.country": "Country must be at least 2 characters",
     "rfq.err.quantity": "Quantity must be a positive integer",
     "rfq.err.plugStandard": "Select a plug standard",
-    "whatsapp.button": "Chat on WhatsApp",
-    "whatsapp.greeting": "Hello, I would like a quote for this height-adjustable desk:",
-    "whatsapp.configLink": "Configuration link",
   },
 };

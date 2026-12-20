@@ -2,15 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Camera,
-  Check,
-  FileText,
-  MessageCircle,
-  Minus,
-  Plus,
-  RotateCcw,
-} from "lucide-react";
+import { Camera, Check, FileText, Minus, Plus, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
@@ -47,7 +39,6 @@ import { CATEGORY_LABELS, optionLabel } from "@/pdf/labels";
 import { getTranslator } from "@/i18n/translator";
 import type { Locale } from "@/i18n/locales";
 import { fitCanvasCardHeight, LANDING_LAYOUT } from "@/landing/layout";
-import { buildWhatsAppUrl } from "@/rfq/whatsapp";
 import { cn } from "@/lib/utils";
 import { ElectronicDetailPanel } from "./electronic-detail";
 import { RfqForm } from "./rfq-form";
@@ -94,17 +85,10 @@ function optionsOf(
 
 type ConfigureClientProps = {
   locale: Locale;
-  whatsappPhone: string;
-  siteOrigin: string;
   showHeader?: boolean;
 };
 
-export function ConfigureClient({
-  locale,
-  whatsappPhone,
-  siteOrigin,
-  showHeader = true,
-}: ConfigureClientProps) {
+export function ConfigureClient({ locale, showHeader = true }: ConfigureClientProps) {
   const t = getTranslator(locale);
   const { selection, warnings, select, toggleAccessory, reset } = useConfigState();
   const [targetHeightMm, setTargetHeightMm] = useState(DEFAULT_HEIGHT_MM);
@@ -132,12 +116,6 @@ export function ConfigureClient({
   const noticeMessages = warnings.map((warning) => warning.message);
   const summaryText = describeSelection(selection, locale);
   const is2d = preset === "top";
-  const whatsappUrl = buildWhatsAppUrl({
-    phone: whatsappPhone,
-    locale,
-    selection,
-    origin: siteOrigin,
-  });
 
   const specStripCells = [
     {
@@ -252,12 +230,6 @@ export function ConfigureClient({
           description={t("page.configureDesc")}
           actions={
             <div className="flex flex-wrap gap-2">
-              <Button asChild variant="outline" size="sm">
-                <a href={whatsappUrl} target="_blank" rel="noreferrer">
-                  <MessageCircle />
-                  {t("whatsapp.button")}
-                </a>
-              </Button>
               <Button variant="outline" size="sm" onClick={handleReset}>
                 <RotateCcw />
                 {t("config.reset")}
@@ -573,12 +545,6 @@ export function ConfigureClient({
                 getSnapshot={() => captureSnapshot(canvasRef.current)}
                 onSubmitted={setRfqId}
               />
-              <Button asChild variant="outline" className="w-full">
-                <a href={whatsappUrl} target="_blank" rel="noreferrer">
-                  <MessageCircle />
-                  {t("whatsapp.button")}
-                </a>
-              </Button>
             </CardContent>
           </Card>
         </div>

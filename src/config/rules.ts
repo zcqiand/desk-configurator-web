@@ -51,7 +51,7 @@ export function frameNeedsElectronics(frame: FrameOption): boolean {
 
 /**
  * 当前配置实际生效的电子件：手摇桌架时控制器与手控板视为未选（null）。
- * 摘要、WhatsApp 消息、RFQ 载荷与规格展示统一走这里。
+ * 摘要、RFQ 载荷与规格展示统一走这里。
  */
 export function activeElectronics(
   selection: Selection,

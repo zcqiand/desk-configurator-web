@@ -3,19 +3,11 @@ import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/locales";
 import { getTranslator } from "@/i18n/translator";
 import { LANDING_LAYOUT } from "@/landing/layout";
-import { normalizePhone } from "@/rfq/whatsapp";
 import { LocaleSwitch } from "./locale-switch";
 
-/** 顶部品牌条：品牌名 + 页内锚点 + WhatsApp + 语言切换（中/英共用）。 */
-export function SiteHeader({
-  locale,
-  whatsappPhone,
-}: {
-  locale: Locale;
-  whatsappPhone: string;
-}) {
+/** 顶部品牌条：品牌名 + 页内锚点 + 语言切换（中/英共用）。 */
+export function SiteHeader({ locale }: { locale: Locale }) {
   const t = getTranslator(locale);
-  const waHref = `https://wa.me/${normalizePhone(whatsappPhone)}`;
   return (
     <header className={LANDING_LAYOUT.header}>
       <div className={LANDING_LAYOUT.headerInner}>
@@ -33,11 +25,6 @@ export function SiteHeader({
           </nav>
         </div>
         <div className="flex items-center gap-2">
-          <Button asChild variant="outline" size="sm">
-            <a href={waHref} target="_blank" rel="noreferrer">
-              {t("whatsapp.button")}
-            </a>
-          </Button>
           <LocaleSwitch locale={locale} />
         </div>
       </div>

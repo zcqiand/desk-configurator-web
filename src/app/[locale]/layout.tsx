@@ -34,15 +34,14 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   const typed: Locale = locale;
   const siteOrigin = requireEnv("SITE_ORIGIN");
-  const whatsappPhone = requireEnv("WHATSAPP_PHONE");
   const jsonLd = buildJsonLd(typed, siteOrigin);
   return (
     <html lang={htmlLang(typed)}>
       <body className="bg-background text-foreground flex min-h-screen flex-col antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-        <SiteHeader locale={typed} whatsappPhone={whatsappPhone} />
+        <SiteHeader locale={typed} />
         <div className="flex-1">{children}</div>
-        <SiteFooter locale={typed} whatsappPhone={whatsappPhone} />
+        <SiteFooter locale={typed} />
       </body>
     </html>
   );
