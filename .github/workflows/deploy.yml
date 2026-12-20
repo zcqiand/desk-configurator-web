@@ -29,7 +29,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # 与 package-lock.json 生成环境一致（npm 11；npm 10 会报 lock 不同步 EUSAGE）
+          node-version: 24
           cache: npm
 
       - name: 预检 Secrets / Variables（缺失即失败）
