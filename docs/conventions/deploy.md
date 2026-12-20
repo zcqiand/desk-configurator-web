@@ -34,13 +34,12 @@ npm run build
 
 应用需要一个能跑 Next.js 服务端（route handler `/api/rfq` 代理 + middleware）的运行时，**纯静态导出不可行**。
 
-- **推荐（方案 A，Cloudflare Workers + OpenNext）**：用 `@opennextjs/cloudflare` 构建并部署到 Workers（支持 Node 兼容与 route handler）。该适配器**未在本仓安装，也未在本环境实测**，需人工执行并验证：
+- **推荐（方案 A，Cloudflare Workers + OpenNext）**：已安装 `@opennextjs/cloudflare`（`open-next.config.ts` + `wrangler.jsonc`，Worker 名 `desk-configurator-web`，自定义域 `desk-web.xiangru.uk`，运行时 vars 含 `SITE_ORIGIN` / `DESK_API_BASE_URL`）：
   ```bash
-  npm i -D @opennextjs/cloudflare
-  npx opennextjs-cloudflare build
-  npx opennextjs-cloudflare deploy
+  npx opennextjs-cloudflare build   # = npm run cf:build
+  npx opennextjs-cloudflare deploy  # = npm run cf:deploy
   ```
-  部署时在 Cloudflare 面板设置上表 3 个运行时/构建变量。
+  构建期 env 来自 GitHub Actions Variables（`SITE_ORIGIN` / `DESK_API_BASE_URL` / `WHATSAPP_PHONE`），`WHATSAPP_PHONE` 同时经 `wrangler secret put` 写入 Worker 运行时；`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 存 GitHub Secrets。本环境已实测 `opennextjs-cloudflare build` exit 0 与 `wrangler deploy --dry-run` 打包成功（含 3 个绑定），远端部署未执行。
 - **兜底（方案 B，任意 Node 20 运行时：Vercel / 自托管 / 容器）**：`npm run build && npm run start`，设置同样的环境变量即可，无需额外适配器。
 
 > 注意：模板自带的 `src/db/`（better-sqlite3）仅用于本地 SQLite 演示，**生产边缘部署不要挂它**；业务链路全部走 api 仓的 D1/R2。`/api/health` 已改为无 DB 依赖的存活探针，可安全用于部署平台健康检查。
@@ -52,7 +51,12 @@ npm run build
 3. 构建并部署 web 仓，绑定自定义域 `desk.example.com`；
 4. 若 api 需要限制来源，在 api 侧按 web origin 加鉴权/限流（当前 api 无 CORS 依赖：浏览器只访问同源 `/api/rfq`，跨域由 Next 服务端转发）。
 
-## 4. 冒烟验收清单（线上）
+## 3.5 CI 自动部署（GitHub Actions，推送即部署）
+
+`.github/workflows/deploy.yml`：push `master` 或手动 `workflow_dispatch` 触发 → 预检 Secrets/Variables（缺失 fail-fast）→ `npm ci` → `opennextjs-cloudflare build` → `opennextjs-cloudflare deploy` → `wrangler secret put WHATSAPP_PHONE` → 冒烟 `GET https://desk-web.xiangru.uk/api/health`。
+
+- Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`
+- Variables：`SITE_ORIGIN=https://desk-web.xiangru.uk`、`DESK_API_BASE_URL=https://desk-api.xiangru.uk`、`WHATSAPP_PHONE=<纯数字号码>
 
 | #   | 操作                                                              | 期望                                                                                                |
 | --- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |

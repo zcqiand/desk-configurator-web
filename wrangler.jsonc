@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "desk-configurator-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "desk-configurator-web"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "desk-web.xiangru.uk",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "SITE_ORIGIN": "https://desk-web.xiangru.uk",
+    "DESK_API_BASE_URL": "https://desk-api.xiangru.uk"
+  },
+  "observability": { "enabled": true }
+}
