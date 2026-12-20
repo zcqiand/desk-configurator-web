@@ -4,6 +4,7 @@ import { getFrameOption, resetSelection } from "@/config/rules";
 import type { Selection } from "@/config/types";
 import {
   COLUMN_STAGES,
+  COLUMN_STAGES_2,
   FOOT_HEIGHT_MM,
   FOOT_PAD_HEIGHT_MM,
   TOP_SHAPE_OUTLINES,
@@ -90,7 +91,7 @@ describe("M02.F01 占位装配布局（按 Kingaut 桌架腿数/布局/驱动 + 
     "桌架类型决定腿/电机/控制器几何：单腿 1、单电机 1、三腿 L 形、四腿工字、手摇无电机",
     () => {
       const single = buildDeskLayout(base({ frame: "xdz-05-2" }), 750);
-      expect(countRole(single, "column")).toBe(COLUMN_STAGES.length);
+      expect(countRole(single, "column")).toBe(COLUMN_STAGES_2.length);
       expect(countRole(single, "foot")).toBe(1);
       expect(countRole(single, "rail")).toBe(1);
       expect(countRole(single, "motor")).toBe(1);
@@ -109,12 +110,14 @@ describe("M02.F01 占位装配布局（按 Kingaut 桌架腿数/布局/驱动 + 
       expect(countRole(threeLeg, "column")).toBe(3 * COLUMN_STAGES.length);
       expect(countRole(threeLeg, "motor")).toBe(3);
       expect(countRole(threeLeg, "rail")).toBe(4);
-      expect(threeLeg.filter((p) => p.role === "top")).toHaveLength(2);
-      expect(threeLeg.some((p) => p.id === "top-return")).toBe(true);
+      expect(threeLeg.filter((p) => p.role === "top")).toHaveLength(1);
+      expect(threeLeg.some((p) => p.id === "top-return")).toBe(false);
+      expect(part(threeLeg, "top").footprint).toBeDefined();
 
       const threeLeg120 = buildDeskLayout(base({ frame: "xd05-2-3t120" }), 750);
-      expect(countRole(threeLeg120, "column")).toBe(3 * COLUMN_STAGES.length);
-      expect(threeLeg120.some((p) => p.id === "top-return")).toBe(true);
+      expect(countRole(threeLeg120, "column")).toBe(3 * COLUMN_STAGES_2.length);
+      expect(threeLeg120.some((p) => p.id === "top-return")).toBe(false);
+      expect(part(threeLeg120, "top").footprint).toBeDefined();
 
       const quad = buildDeskLayout(base({ frame: "xd04-3-2tt" }), 750);
       expect(countRole(quad, "column")).toBe(4 * COLUMN_STAGES.length);
@@ -155,9 +158,11 @@ describe("M02.F01 占位装配布局（按 Kingaut 桌架腿数/布局/驱动 + 
         base({ frame: "xd04-3-3t90", topSize: "150x70" }),
         750,
       );
+      // 三腿为统一 L 形桌面：包围盒宽 1500、深 700+1000（主桌 + 侧翼）
       expect(part(threeLeg, "top").size[0]).toBe(1500);
-      expect(part(threeLeg, "top").size[2]).toBe(700);
-      expect(part(threeLeg, "top-return")).toBeTruthy();
+      expect(part(threeLeg, "top").size[2]).toBe(1700);
+      expect(threeLeg.filter((p) => p.role === "top")).toHaveLength(1);
+      expect(threeLeg.some((p) => p.id === "top-return")).toBe(false);
 
       const quad = buildDeskLayout(base({ frame: "xd04-3-2tt", topSize: "150x70" }), 750);
       expect(part(quad, "top").size[0]).toBe(1500);

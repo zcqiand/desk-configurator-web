@@ -38,6 +38,8 @@ export const TOP_SHAPE_OUTLINES: Record<string, TopOutline> = {
   "slant-concave": "slant-concave",
 };
 
+export type PlanPoint = { x: number; z: number };
+
 export type DeskPart = {
   id: string;
   role: DeskPartRole;
@@ -48,6 +50,11 @@ export type DeskPart = {
   color: string;
   /** 桌面专属轮廓（仅 role=top）；其它部件为盒体。 */
   outline?: TopOutline;
+  /**
+   * 桌面平面轮廓多边形（仅三腿 L 形桌面的 role=top 使用）：
+   * 相对桌面包围盒中心的 mm 坐标 [x, z]，按顶点顺序闭合；渲染时优先于 outline。
+   */
+  footprint?: PlanPoint[];
 };
 
 export const TOP_THICKNESS_MM = 25;
@@ -61,6 +68,12 @@ export const COLUMN_STAGES = [
   { suffix: "upper", heightRatio: 0.22, widthScale: 0.66 },
 ] as const;
 
+/** 两节伸缩立柱：下节最粗最长，上节最细最短（高度比例和为 1）。 */
+export const COLUMN_STAGES_2 = [
+  { suffix: "lower", heightRatio: 0.58, widthScale: 1 },
+  { suffix: "upper", heightRatio: 0.42, widthScale: 0.82 },
+] as const;
+
 /** 三腿 L 形侧翼占位尺寸（主桌宽深取所选桌板尺寸 topSize）。 */
 const THREE_LEG_RETURN = { widthMm: 700, depthMm: 1000 } as const;
 
@@ -71,8 +84,6 @@ const COLUMN_WIDTH_MM: Record<FrameOption["shape"], number> = {
   "i-beam": 60,
 };
 
-export type PlanPoint = { x: number; z: number };
-
 /** 桌架电机盒数量（仅渲染用）：手摇 0、单电机 1、双电机 2、多电机 = 腿数。 */
 export function motorCountForFrame(frame: FrameOption): number {
   if (frame.drive === "manual") return 0;
@@ -81,8 +92,17 @@ export function motorCountForFrame(frame: FrameOption): number {
   return frame.legs;
 }
 
+type TopPanel = {
+  id: string;
+  widthMm: number;
+  depthMm: number;
+  x: number;
+  z: number;
+  footprint?: PlanPoint[];
+};
+
 type Placement = {
-  topPanels: { id: string; widthMm: number; depthMm: number; x: number; z: number }[];
+  topPanels: TopPanel[];
   legs: PlanPoint[];
   footMode: "perLeg" | "rails";
   mainWidthMm: number;
@@ -117,17 +137,47 @@ function placementFor(frame: FrameOption, topSize: TopSizeOption): Placement {
   if (frame.legs === 3) {
     const main = { widthMm: topSize.widthMm, depthMm: topSize.depthMm };
     const wing = THREE_LEG_RETURN;
+    const halfW = main.widthMm / 2;
+    const halfD = main.depthMm / 2;
     if (frame.layout === "angle120") {
-      // 120° 布局：侧翼接在主桌右侧，整体呈宽体 L 形
-      const wingX = main.widthMm / 2 + wing.widthMm / 2;
+      // 120° 布局：侧翼接在主桌右侧，桌面合并为单一宽体 L 形板（footprint 为并集轮廓）
+      const wingX = halfW + wing.widthMm / 2;
+      const wingZ = -150;
+      const wingMinZ = wingZ - wing.depthMm / 2;
+      const wingMaxZ = wingZ + wing.depthMm / 2;
+      const minZ = Math.min(-halfD, wingMinZ);
+      const maxZ = Math.max(halfD, wingMaxZ);
+      const centerX = wing.widthMm / 2;
+      const centerZ = (minZ + maxZ) / 2;
+      const rel = (x: number, z: number): PlanPoint => ({
+        x: x - centerX,
+        z: z - centerZ,
+      });
+      const junctionX = halfW;
+      const footprint: PlanPoint[] = [
+        rel(-halfW, -halfD),
+        rel(junctionX, -halfD),
+        rel(junctionX, wingMinZ),
+        rel(junctionX + wing.widthMm, wingMinZ),
+        rel(junctionX + wing.widthMm, wingMaxZ),
+        rel(junctionX, wingMaxZ),
+        rel(junctionX, halfD),
+        rel(-halfW, halfD),
+      ];
       return {
         topPanels: [
-          { id: "top", ...main, x: 0, z: 0 },
-          { id: "top-return", ...wing, x: wingX, z: -150 },
+          {
+            id: "top",
+            widthMm: main.widthMm + wing.widthMm,
+            depthMm: maxZ - minZ,
+            x: centerX,
+            z: centerZ,
+            footprint,
+          },
         ],
         legs: [
-          { x: -(main.widthMm / 2 - 100), z: 0 },
-          { x: main.widthMm / 2 - 100, z: 0 },
+          { x: -(halfW - 100), z: 0 },
+          { x: halfW - 100, z: 0 },
           { x: wingX, z: -450 },
         ],
         footMode: "perLeg",
@@ -135,17 +185,35 @@ function placementFor(frame: FrameOption, topSize: TopSizeOption): Placement {
         mainDepthMm: main.depthMm,
       };
     }
-    // 90° 布局：侧翼从主桌右后方折出（L 形）
-    const returnX = main.widthMm / 2 - wing.widthMm / 2;
-    const returnZ = -(main.depthMm / 2 + wing.depthMm / 2);
+    // 90° 布局：侧翼从主桌右后方折出（L 形），桌面合并为单一 L 形板（包围盒 = 主桌 + 侧翼）
+    const returnX = halfW - wing.widthMm / 2;
+    const returnZ = -(halfD + wing.depthMm / 2);
+    const centerZ = -wing.depthMm / 2;
+    const mainMaxZ = wing.depthMm / 2 + halfD;
+    const mainMinZ = wing.depthMm / 2 - halfD;
+    const wingMinZ = -wing.depthMm / 2 - halfD;
+    const footprint: PlanPoint[] = [
+      { x: -halfW, z: mainMaxZ },
+      { x: halfW, z: mainMaxZ },
+      { x: halfW, z: wingMinZ },
+      { x: halfW - wing.widthMm, z: wingMinZ },
+      { x: halfW - wing.widthMm, z: mainMinZ },
+      { x: -halfW, z: mainMinZ },
+    ];
     return {
       topPanels: [
-        { id: "top", ...main, x: 0, z: 0 },
-        { id: "top-return", ...wing, x: returnX, z: returnZ },
+        {
+          id: "top",
+          widthMm: main.widthMm,
+          depthMm: main.depthMm + wing.depthMm,
+          x: 0,
+          z: centerZ,
+          footprint,
+        },
       ],
       legs: [
-        { x: -(main.widthMm / 2 - 100), z: 0 },
-        { x: main.widthMm / 2 - 100, z: 0 },
+        { x: -(halfW - 100), z: 0 },
+        { x: halfW - 100, z: 0 },
         { x: returnX, z: returnZ - wing.depthMm / 2 + 120 },
       ],
       footMode: "perLeg",
@@ -210,6 +278,7 @@ export function buildDeskLayout(selection: Selection, heightMm: number): DeskPar
       position: [panel.x, heightMm - TOP_THICKNESS_MM / 2, panel.z],
       color: topColor,
       outline: topOutline,
+      ...(panel.footprint ? { footprint: panel.footprint } : {}),
     });
   }
 
@@ -247,10 +316,12 @@ export function buildDeskLayout(selection: Selection, heightMm: number): DeskPar
     }
   }
 
+  const columnStages = frame.columns === 2 ? COLUMN_STAGES_2 : COLUMN_STAGES;
+
   plan.legs.forEach((leg, index) => {
     const suffix = `${index + 1}`;
     let cursorY = columnBaseY;
-    for (const stage of COLUMN_STAGES) {
+    for (const stage of columnStages) {
       const stageHeight = columnHeight * stage.heightRatio;
       const stageWidth = columnWidth * stage.widthScale;
       parts.push({

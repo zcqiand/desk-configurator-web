@@ -6,7 +6,7 @@ import type { Group } from "three";
 import { ExtrudeGeometry, Shape } from "three";
 import type { Selection } from "@/config/types";
 import { buildDeskLayout } from "./desk-layout";
-import type { DeskPart, TopOutline } from "./desk-layout";
+import type { DeskPart, PlanPoint, TopOutline } from "./desk-layout";
 import { createLiftState, setLiftTarget, stepLift } from "./lift";
 import type { LiftState } from "./lift";
 
@@ -82,8 +82,28 @@ function buildTopShape(outline: TopOutline): Shape {
   return shape;
 }
 
-function createTopGeometry(outline: TopOutline): ExtrudeGeometry {
-  const geometry = new ExtrudeGeometry(buildTopShape(outline), {
+/**
+ * L 形桌面轮廓：footprint 为相对包围盒中心的 mm 坐标，归一化到与 buildTopShape
+ * 同一坐标系（单位框 x/y ∈ [-0.5, 0.5]，shape y = -world z）。
+ */
+function buildFootprintShape(
+  footprint: PlanPoint[],
+  widthMm: number,
+  depthMm: number,
+): Shape {
+  const shape = new Shape();
+  footprint.forEach((point, index) => {
+    const sx = point.x / widthMm;
+    const sy = -point.z / depthMm;
+    if (index === 0) shape.moveTo(sx, sy);
+    else shape.lineTo(sx, sy);
+  });
+  shape.closePath();
+  return shape;
+}
+
+function createTopGeometry(shape: Shape): ExtrudeGeometry {
+  const geometry = new ExtrudeGeometry(shape, {
     depth: 1,
     bevelEnabled: false,
     steps: 1,
@@ -95,11 +115,17 @@ function createTopGeometry(outline: TopOutline): ExtrudeGeometry {
 }
 
 function PartMesh({ part }: { part: DeskPart }) {
-  const outline = part.role === "top" ? part.outline : undefined;
-  const topGeometry = useMemo(
-    () => (outline ? createTopGeometry(outline) : null),
-    [outline],
-  );
+  const isTop = part.role === "top";
+  const footprint = isTop ? part.footprint : undefined;
+  const outline = isTop && !footprint ? part.outline : undefined;
+  const widthMm = part.size[0];
+  const depthMm = part.size[2];
+  const topGeometry = useMemo(() => {
+    if (footprint) {
+      return createTopGeometry(buildFootprintShape(footprint, widthMm, depthMm));
+    }
+    return outline ? createTopGeometry(buildTopShape(outline)) : null;
+  }, [outline, footprint, widthMm, depthMm]);
 
   useEffect(
     () => () => {
